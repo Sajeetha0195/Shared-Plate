@@ -1,135 +1,78 @@
-# SharePlate: Food Waste Rescue Platform
+# SharePlate — Full-stack Food Waste Rescue Platform
 
-**HackXpress 2026 | Theme: WebXpress – Web Applications, Portals & Productivity Solutions**
+This package contains the original SharePlate front-end prototype plus a Flask + MySQL REST API for accounts, donations, claims, notifications, admin summaries and CSV reports.
 
-SharePlate is a web prototype that helps share surplus food. Marriage halls, hotels, bakeries and other donors often have good food left over. SharePlate shows how they could list it so that NGOs and volunteers can find and claim it before it expires.
+## Project structure
 
-## Problem Statement
-- Edible food goes unused after events, meals or daily sales.
-- Information about it is often scattered across calls and chat groups.
-- Food has a short usable time, so delays matter.
+- `frontend/` — original HTML/CSS/JavaScript website, separated into files
+- `backend/app.py` — Flask API routes
+- `backend/config.py` — environment configuration
+- `backend/db.py` — MySQL connection pool
+- `backend/requirements.txt` — Python dependencies
+- `backend/.env.example` — sample environment variables
+- `database/shareplate.sql` — database and table creation script
 
-## Objectives
-- Show available surplus food in one place.
-- Make donating and claiming food simple.
-- Highlight food that is close to expiry.
-- Help users understand the possible impact of sharing meals.
+## 1. Set up MySQL
 
-## Website Features
-The website currently runs on sample data inside the browser.
+1. Start MySQL Server.
+2. Open MySQL Workbench or the MySQL command line.
+3. Run the complete `database/shareplate.sql` script.
 
-| Feature | What it does |
-|---|---|
-| Food feed | Shows cards with donor, category, servings, location and image |
-| Donation form | Adds a new listing to the feed |
-| Filters | All, Veg, Non-Veg, Urgent (2 hours or less) and Bulk (50+ servings) |
-| Expiry countdown | Counts down the time left for available food |
-| Pickup request | Simulates volunteer assignment and marks the item claimed |
-| Impact calculator | Estimates CO₂, water and money value |
-| Pop-up messages | Confirms user actions |
+## 2. Set up Flask
 
-Listings added on the website are lost when the page is refreshed.
+Open a terminal in the `backend` folder and run:
 
-## How It Works
-1. A donor fills in the food details.
-2. The listing appears in the feed.
-3. A user filters the feed to find suitable food.
-4. The user requests a pickup.
-5. The listing status changes to claimed.
-
-## Impact Estimates
-These are fixed, illustrative values, not measured results.
-
-| Measure | Formula | For 10 meals |
-|---|---|---|
-| CO₂ | meals × 0.45 kg | 4.5 kg |
-| Water | meals × 180 L | 1,800 L |
-| Value | meals × ₹100 | ₹1,000 |
-
-## Backend API
-A Flask and MySQL API is included. **It is not yet connected to the website.**
-
-**User roles:** donor, NGO, volunteer and admin.
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/health` | Check that the API is running |
-| POST | `/api/register` | Create an account |
-| POST | `/api/login`, `/api/logout` | Sign in and out |
-| GET | `/api/me` | Current user |
-| GET, POST | `/api/donations` | Search or add donations |
-| POST | `/api/donations/<id>/claim` | Claim food |
-| GET | `/api/my/donations`, `/api/my/claims` | Personal history |
-| PATCH | `/api/claims/<id>/status` | Update pickup or delivery |
-| GET | `/api/notifications` | View notifications |
-| PATCH | `/api/notifications/<id>/read` | Mark as read |
-| GET | `/api/admin/summary`, `/api/admin/users` | Admin data |
-| PATCH | `/api/admin/users/<id>` | Enable or disable a user |
-| GET | `/api/admin/report.csv` | Download the donation report |
-
-## Database
-| Table | Stores |
-|---|---|
-| `users` | Accounts, roles and hashed passwords |
-| `donations` | Food details, expiry and status |
-| `claims` | Who claimed food and pickup progress |
-| `notifications` | Messages for users |
-
-## Technologies Used
-- **Frontend:** HTML, CSS, Tailwind CSS, JavaScript
-- **Backend:** Python, Flask
-- **Database:** MySQL
-- **Resources:** Font Awesome, Google Fonts, Unsplash images
-
-## Project Structure
+```bash
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# macOS/Linux:
+source venv/bin/activate
+pip install -r requirements.txt
 ```
-backend/     Flask API, configuration and requirements
-database/    shareplate.sql
-frontend/    index.html, css, js
+
+Copy `.env.example` to `.env` and enter your MySQL password and a strong `SECRET_KEY`.
+
+Run the API:
+
+```bash
+python app.py
 ```
-`index.html` uses its own inline styles and scripts. The files in `css/` and `js/` are separated copies that the page does not load.
 
-## How to Run
+API health check: `http://127.0.0.1:5000/api/health`
 
-### Website
-Open `frontend/index.html` in a browser. An internet connection is needed.
+## 3. Open the original website
 
-### Backend
-1. Install Python and MySQL.
-2. Run `database/shareplate.sql` in MySQL.
-3. Open a terminal in `backend` and run `pip install -r requirements.txt`.
-4. Set your values in the same terminal. The code does not load a `.env` file by itself.
+Open `frontend/index.html` with VS Code Live Server. The original page remains a front-end demonstration and its existing sample cards/modal interactions are client-side. The new API is provided separately; the original UI has not yet been wired to every API route. Use an API client such as Postman to test the backend endpoints, or connect the frontend forms to the endpoints before presenting it as an integrated full-stack application.
 
-   Windows Command Prompt:
-   ```
-   set MYSQL_PASSWORD=your_password
-   set SECRET_KEY=your_long_secret
-   ```
-   macOS or Linux:
-   ```
-   export MYSQL_PASSWORD=your_password
-   export SECRET_KEY=your_long_secret
-   ```
-5. Run `python app.py`.
-6. Open `http://127.0.0.1:5000/api/health`.
+## Main API endpoints
 
-## Current Limitations
-- The website and API are not connected.
-- Volunteer assignment and NGO notification messages on the website are simulated.
-- The API needs stronger permission checks, input validation and CSRF protection before real use.
-- There is no live location tracking or food safety verification.
+- `POST /api/register` — create donor, NGO or volunteer account
+- `POST /api/login`, `POST /api/logout`, `GET /api/me` — session authentication
+- `GET /api/donations` — browse and search available food
+- `POST /api/donations` — donor creates a donation
+- `POST /api/donations/<id>/claim` — NGO/volunteer claims food
+- `GET /api/my/donations`, `GET /api/my/claims` — personal history
+- `PATCH /api/claims/<id>/status` — volunteer updates pickup/delivery
+- `GET /api/notifications` — notifications
+- `GET /api/admin/summary`, `GET /api/admin/users` — admin dashboard data
+- `GET /api/admin/report.csv` — download donation report
 
-## Future Enhancements
-- Connect the website to the API.
-- Add login screens and role-based dashboards.
-- Add real notifications and live status updates.
-- Add food safety checks and verified pickups.
-- Deploy the application online.
+## Create an admin account
 
-## Team_1
-Sajeetha
-Varsha
-Veera lakshmi
-Padma sree
-Tanushri
-Dharshini
+1. Register a normal account using `/api/register`.
+2. In MySQL run:
+
+```sql
+UPDATE users SET role='admin' WHERE email='your-admin-email@example.com';
+```
+
+3. Log out and log in again so the session receives the admin role.
+
+## Important implementation notes
+
+- Passwords are stored as Werkzeug password hashes, not plain text.
+- The backend uses session cookies. For production, serve over HTTPS, set a strong secret key, add CSRF protection, rate limiting, input validation, logging and backups.
+- This project implements pickup status updates, not continuous GPS/live-map tracking. Live tracking requires a location provider, user consent and a secure mobile/browser location-sharing workflow.
+- Notifications are stored in the database and returned by an API; real-time push/email/SMS delivery needs an additional provider.
+- The original front-end prototype still uses sample data. The API is a backend starter and needs frontend API integration for a fully connected production system.
